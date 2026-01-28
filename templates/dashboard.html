@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Agent Security Intelligence | Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --bg-primary: #0a0f14;
+            --bg-secondary: #111827;
+            --bg-tertiary: #1f2937;
+            --text-primary: #f9fafb;
+            --text-secondary: #9ca3af;
+            --accent: #3b82f6;
+            --accent-light: #60a5fa;
+            --danger: #ef4444;
+            --danger-light: #f87171;
+            --warning: #f59e0b;
+            --safe: #10b981;
+            --border: #374151;
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+        
+        .navbar {
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .brand { display: flex; align-items: center; gap: 0.75rem; }
+        .brand-icon { width: 36px; height: 36px; background: var(--accent); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 1.2rem; }
+        .brand-name { font-weight: 700; font-size: 1.25rem; letter-spacing: -0.025em; }
+        .brand-name span { color: var(--accent); }
+        
+        .nav-links { display: flex; gap: 2rem; }
+        .nav-link { color: var(--text-secondary); text-decoration: none; font-size: 0.9rem; transition: color 0.2s; cursor: pointer; }
+        .nav-link:hover, .nav-link.active { color: var(--text-primary); }
+        
+        .nav-actions { display: flex; gap: 0.75rem; align-items: center; }
+        
+        .search-input {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 0.875rem;
+            width: 220px;
+        }
+        
+        .search-input::placeholder { color: var(--text-secondary); }
+        
+        .btn {
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+        }
+        
+        .btn-primary { background: var(--accent); color: white; }
+        .btn-primary:hover { background: var(--accent-light); }
+        .btn-secondary { background: var(--bg-tertiary); color: var(--text-primary); border: 1px solid var(--border); }
+        .btn-secondary:hover { background: var(--border); }
+        .btn-danger { background: var(--danger); color: white; }
+        .btn-success { background: var(--safe); color: white; }
+        
+        .hero {
+            background: linear-gradient(135deg, var(--bg-secondary) 0%, var(--bg-tertiary) 100%);
+            padding: 2rem 2rem;
+            text-align: center;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .hero h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+        
+        .hero p { color: var(--text-secondary); font-size: 1rem; max-width: 600px; margin: 0 auto; }
+        
+        .hero-stats {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin-top: 1.5rem;
+            flex-wrap: wrap;
+        }
+        
+        .hero-stat {
+            text-align: center;
+            padding: 1rem 1.5rem;
+            background: var(--bg-tertiary);
+            border-radius: 12px;
+            min-width: 120px;
+        }
+        
+        .hero-stat-value {
+            font-size: 1.75rem;
+            font-weight: 700;
+        }
+        
+        .hero-stat-label {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-top: 0.25rem;
+        }
+        
+        .main-container {
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            gap: 1.5rem;
+            padding: 1.5rem 2rem;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+        
+        .section-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.25rem;
+            margin-bottom: 1rem;
+        }
+        
+        .main-content .card {
+            margin-bottom: 1.5rem;
+        }
+        
+        .discussion-item {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 0.75rem;
+            transition: border-color 0.2s;
+        }
+        
+        .discussion-item:hover {
+            border-color: var(--accent);
+        }
+        
+        .discussion-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 0.5rem;
+        }
+        
+        .discussion-title {
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: var(--text-primary);
+            flex: 1;
+            margin-right: 1rem;
+        }
+        
+        .discussion-source {
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            background: var(--bg-primary);
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            white-space: nowrap;
+        }
+        
+        .discussion-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 0.5rem;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+        
+        .discussion-link {
+            color: var(--accent);
+            text-decoration: none;
+            font-size: 0.8rem;
+        }
+        
+        .discussion-link:hover { text-decoration: underline; }
+        
+        .severity-badge {
+            display: inline-block;
+            padding: 0.2rem 0.6rem;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        
+        .severity-badge.critical { background: var(--danger); color: white; }
+        .severity-badge.high { background: var(--warning); color: black; }
+        .severity-badge.medium { background: var(--accent); color: white; }
+        .severity-badge.low { background: var(--safe); color: white; }
+        
+        .chart-container {
+            height: 250px;
+            margin-top: 1rem;
+        }
+        
+        .sidebar .card {
+            margin-bottom: 1rem;
+        }
+        
+        .issue-item {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 0.75rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .issue-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.25rem;
+        }
+        
+        .issue-title {
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+        
+        .issue-count {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            background: var(--bg-primary);
+            padding: 0.1rem 0.4rem;
+            border-radius: 10px;
+        }
+        
+        .issue-mitigation {
+            font-size: 0.75rem;
+            color: var(--safe);
+            margin-top: 0.25rem;
+        }
+        
+        .refresh-fab {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            width: 48px;
+            height: 48px;
+            background: var(--accent);
+            border: none;
+            border-radius: 50%;
+            color: white;
+            font-size: 1.25rem;
+            cursor: pointer;
+            box-shadow: 0 4px 20px rgba(59, 130, 246, 0.4);
+            transition: transform 0.2s;
+        }
+        
+        .refresh-fab:hover { transform: scale(1.05); }
+        
+        .loading {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-secondary);
+        }
+        
+        .filter-row {
+            display: flex;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+        
+        .filter-select {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            padding: 0.4rem 0.75rem;
+            border-radius: 6px;
+            font-size: 0.85rem;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .stat-card {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 1rem;
+            text-align: center;
+        }
+        
+        .stat-card.critical { border-color: var(--danger); }
+        .stat-card.high { border-color: var(--warning); }
+        .stat-card.severity { border-color: var(--accent); }
+        
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+        }
+        
+        .stat-card.critical .stat-value { color: var(--danger); }
+        .stat-card.high .stat-value { color: var(--warning); }
+        .stat-card.severity .stat-value { color: var(--accent); }
+        
+        .stat-label {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-top: 0.25rem;
+        }
+        
+        .last-scan {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            text-align: center;
+            margin-top: 1rem;
+        }
+        
+        @media (max-width: 1200px) {
+            .main-container { grid-template-columns: 1fr; }
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        
+        @media (max-width: 768px) {
+            .navbar { flex-direction: column; gap: 1rem; }
+            .nav-links { display: none; }
+            .hero h1 { font-size: 1.5rem; }
+            .hero-stats { gap: 1rem; }
+            .stats-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="brand">
+            <div class="brand-icon">🛡️</div>
+            <div class="brand-name">AI Agent <span>Security Intel</span></div>
+        </div>
+        <div class="nav-links">
+            <span class="nav-link active" onclick="showSection('dashboard')">Dashboard</span>
+            <span class="nav-link" onclick="showSection('discussions')">Discussions</span>
+            <span class="nav-link" onclick="showSection('issues')">Issues</span>
+            <span class="nav-link" onclick="showSection('about')">About</span>
+        </div>
+        <div class="nav-actions">
+            <button class="btn btn-secondary" onclick="toggleTheme()">◑</button>
+            <button class="btn btn-success" onclick="refreshData()">🔄 Refresh</button>
+        </div>
+    </nav>
+    
+    <section class="hero">
+        <h1>AI Agent Security Intelligence Monitor</h1>
+        <p>Real-time tracking of security discussions for Claude, GPT, LangChain, and other AI agents from X, HN, Reddit, and security blogs</p>
+        <div class="hero-stats">
+            <div class="hero-stat">
+                <div class="hero-stat-value" id="heroTotal">--</div>
+                <div class="hero-stat-label">Total Discussions</div>
+            </div>
+            <div class="hero-stat">
+                <div class="hero-stat-value" style="color: var(--danger);" id="heroCritical">--</div>
+                <div class="hero-stat-label">Critical</div>
+            </div>
+            <div class="hero-stat">
+                <div class="hero-stat-value" style="color: var(--warning);" id="heroHigh">--</div>
+                <div class="hero-stat-label">High</div>
+            </div>
+            <div class="hero-stat">
+                <div class="hero-stat-value" style="color: var(--accent);" id="heroSeverity">--</div>
+                <div class="hero-stat-label">Avg Severity</div>
+            </div>
+        </div>
+    </section>
+    
+    <div class="main-container">
+        <div class="main-content">
+            <!-- Stats Widgets -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value" id="widgetTotal">--</div>
+                    <div class="stat-label">Last 24h</div>
+                </div>
+                <div class="stat-card critical">
+                    <div class="stat-value" id="widgetCritical">--</div>
+                    <div class="stat-label">Critical</div>
+                </div>
+                <div class="stat-card high">
+                    <div class="stat-value" id="widgetHigh">--</div>
+                    <div class="stat-label">High Severity</div>
+                </div>
+                <div class="stat-card severity">
+                    <div class="stat-value" id="widgetAvg">--</div>
+                    <div class="stat-label">Avg Score</div>
+                </div>
+            </div>
+            
+            <!-- Charts Row -->
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem;">
+                <div class="card">
+                    <h3 class="section-title">📊 Severity Distribution</h3>
+                    <div class="chart-container">
+                        <canvas id="severityChart"></canvas>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3 class="section-title">📰 Source Breakdown</h3>
+                    <div class="chart-container">
+                        <canvas id="sourcesChart"></canvas>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Recent Discussions -->
+            <div class="card">
+                <h3 class="section-title">📰 Recent Security Discussions</h3>
+                <div class="filter-row">
+                    <select class="filter-select" id="severityFilter" onchange="loadDiscussions()">
+                        <option value="">All Severities</option>
+                        <option value="critical">Critical</option>
+                        <option value="high">High</option>
+                        <option value="medium">Medium</option>
+                        <option value="low">Low</option>
+                    </select>
+                    <select class="filter-select" id="sourceFilter" onchange="loadDiscussions()">
+                        <option value="">All Sources</option>
+                        <option value="Hacker News">Hacker News</option>
+                        <option value="Reddit">Reddit</option>
+                        <option value="X/Twitter">X/Twitter</option>
+                        <option value="The Register">The Register</option>
+                        <option value="GitHub Security Advisory">GitHub</option>
+                    </select>
+                    <select class="filter-select" id="daysFilter" onchange="loadDiscussions()">
+                        <option value="1">Last 24h</option>
+                        <option value="7" selected>Last 7 days</option>
+                        <option value="30">Last 30 days</option>
+                    </select>
+                </div>
+                <div id="discussionsList">
+                    <div class="loading">Loading discussions...</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="sidebar">
+            <!-- Top Issues -->
+            <div class="card">
+                <h3 class="section-title">🚨 Top Security Concerns</h3>
+                <div id="issuesList">
+                    <div class="loading">Loading issues...</div>
+                </div>
+            </div>
+            
+            <!-- Scan History -->
+            <div class="card">
+                <h3 class="section-title">📊 Scan History</h3>
+                <div id="scanHistory">
+                    <div class="loading">Loading scan history...</div>
+                </div>
+                <div class="last-scan" id="lastScan">Last scan: --</div>
+            </div>
+        </div>
+    </div>
+    
+    <button class="refresh-fab" onclick="refreshData()">↻</button>
+    
+    <script>
+        let severityChart = null;
+        let sourcesChart = null;
+        
+        // Initialize dashboard
+        document.addEventListener('DOMContentLoaded', () => {
+            loadSummary();
+            loadDiscussions();
+            loadIssues();
+            loadScanHistory();
+        });
+        
+        async function loadSummary() {
+            try {
+                const response = await fetch('/api/summary');
+                const data = await response.json();
+                
+                // Update hero stats
+                document.getElementById('heroTotal').textContent = data.total_discussions || 0;
+                document.getElementById('heroCritical').textContent = data.by_severity?.critical || 0;
+                document.getElementById('heroHigh').textContent = data.by_severity?.high || 0;
+                document.getElementById('heroSeverity').textContent = data.avg_severity || 0;
+                
+                // Update widgets
+                document.getElementById('widgetTotal').textContent = data.last_24h || 0;
+                document.getElementById('widgetCritical').textContent = data.by_severity?.critical || 0;
+                document.getElementById('widgetHigh').textContent = data.by_severity?.high || 0;
+                document.getElementById('widgetAvg').textContent = data.avg_severity || 0;
+                
+                // Update last scan time
+                if (data.last_scan) {
+                    const lastScan = new Date(data.last_scan.completed_at);
+                    document.getElementById('lastScan').textContent = `Last scan: ${lastScan.toLocaleString()}`;
+                }
+                
+                // Render charts
+                renderSeverityChart(data.by_severity || { critical: 0, high: 0, medium: 0, low: 0 });
+                renderSourcesChart(data.by_source || {});
+                
+            } catch (error) {
+                console.error('Error loading summary:', error);
+            }
+        }
+        
+        function renderSeverityChart(bySeverity) {
+            const ctx = document.getElementById('severityChart').getContext('2d');
+            
+            if (severityChart) {
+                severityChart.destroy();
+            }
+            
+            severityChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Critical', 'High', 'Medium', 'Low'],
+                    datasets: [{
+                        data: [
+                            bySeverity.critical || 0,
+                            bySeverity.high || 0,
+                            bySeverity.medium || 0,
+                            bySeverity.low || 0
+                        ],
+                        backgroundColor: ['#ef4444', '#f59e0b', '#3b82f6', '#10b981'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { color: '#9ca3af', padding: 15 }
+                        }
+                    }
+                }
+            });
+        }
+        
+        function renderSourcesChart(bySource) {
+            const ctx = document.getElementById('sourcesChart').getContext('2d');
+            
+            if (sourcesChart) {
+                sourcesChart.destroy();
+            }
+            
+            const labels = Object.keys(bySource);
+            const data = Object.values(bySource);
+            
+            sourcesChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Discussions',
+                        data: data,
+                        backgroundColor: '#3b82f6',
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    indexAxis: 'y',
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        x: {
+                            ticks: { color: '#9ca3af' },
+                            grid: { color: '#374151' }
+                        },
+                        y: {
+                            ticks: { color: '#9ca3af' },
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+        }
+        
+        async function loadDiscussions() {
+            const severity = document.getElementById('severityFilter').value;
+            const source = document.getElementById('sourceFilter').value;
+            const days = document.getElementById('daysFilter').value;
+            
+            let url = `/api/discussions?days=${days}&per_page=20`;
+            if (severity) url += `&severity=${severity}`;
+            if (source) url += `&source=${encodeURIComponent(source)}`;
+            
+            try {
+                const response = await fetch(url);
+                const data = await response.json();
+                
+                const container = document.getElementById('discussionsList');
+                
+                if (!data.discussions || data.discussions.length === 0) {
+                    container.innerHTML = '<div class="loading">No discussions found matching filters.</div>';
+                    return;
+                }
+                
+                let html = '';
+                data.discussions.forEach(d => {
+                    const severityClass = d.severity.toLowerCase();
+                    html += `
+                        <div class="discussion-item">
+                            <div class="discussion-header">
+                                <div class="discussion-title">${d.title}</div>
+                                <span class="discussion-source">${d.source}</span>
+                            </div>
+                            <div class="discussion-meta">
+                                <div>
+                                    <span class="severity-badge ${severityClass}">${d.severity}</span>
+                                    <span style="margin-left: 0.5rem;">${d.published_date.split('T')[0]}</span>
+                                </div>
+                                <a href="${d.url}" target="_blank" class="discussion-link">View Source →</a>
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                container.innerHTML = html;
+                
+            } catch (error) {
+                console.error('Error loading discussions:', error);
+                document.getElementById('discussionsList').innerHTML = 
+                    '<div class="loading">Error loading discussions.</div>';
+            }
+        }
+        
+        async function loadIssues() {
+            try {
+                const response = await fetch('/api/issues?limit=10');
+                const data = await response.json();
+                
+                const container = document.getElementById('issuesList');
+                
+                if (!data.issues || data.issues.length === 0) {
+                    container.innerHTML = '<div class="loading">No security issues identified yet.</div>';
+                    return;
+                }
+                
+                let html = '';
+                data.issues.forEach((issue, index) => {
+                    html += `
+                        <div class="issue-item">
+                            <div class="issue-header">
+                                <div class="issue-title">${index + 1}. ${issue.issue_type}</div>
+                                <span class="issue-count">${issue.mention_count} mentions</span>
+                            </div>
+                            <div class="issue-mitigation">💡 ${issue.mitigation}</div>
+                        </div>
+                    `;
+                });
+                
+                container.innerHTML = html;
+                
+            } catch (error) {
+                console.error('Error loading issues:', error);
+                document.getElementById('issuesList').innerHTML = 
+                    '<div class="loading">Error loading issues.</div>';
+            }
+        }
+        
+        async function loadScanHistory() {
+            try {
+                const response = await fetch('/api/scan-history');
+                const data = await response.json();
+                
+                const container = document.getElementById('scanHistory');
+                
+                if (!data.scans || data.scans.length === 0) {
+                    container.innerHTML = '<div class="loading">No scan history.</div>';
+                    return;
+                }
+                
+                let html = '';
+                data.scans.slice(0, 5).forEach(scan => {
+                    const date = new Date(scan.started_at);
+                    const statusColor = scan.status === 'completed' ? 'var(--safe)' : 'var(--danger)';
+                    html += `
+                        <div style="display: flex; justify-content: space-between; padding: 0.5rem 0; border-bottom: 1px solid var(--border); font-size: 0.8rem;">
+                            <span>${date.toLocaleDateString()} ${date.toLocaleTimeString()}</span>
+                            <span style="color: ${statusColor};">${scan.status}</span>
+                            <span>${scan.discussions_found} found</span>
+                        </div>
+                    `;
+                });
+                
+                container.innerHTML = html;
+                
+            } catch (error) {
+                console.error('Error loading scan history:', error);
+            }
+        }
+        
+        async function refreshData() {
+            const btn = document.querySelector('.btn-success');
+            btn.textContent = '⏳ Running...';
+            btn.disabled = true;
+            
+            try {
+                const response = await fetch('/api/refresh', { method: 'POST' });
+                const data = await response.json();
+                
+                if (data.status === 'success') {
+                    loadSummary();
+                    loadDiscussions();
+                    loadIssues();
+                    loadScanHistory();
+                } else {
+                    alert('Error: ' + data.message);
+                }
+            } catch (error) {
+                console.error('Error refreshing data:', error);
+                alert('Error refreshing data');
+            }
+            
+            btn.textContent = '🔄 Refresh';
+            btn.disabled = false;
+        }
+        
+        function toggleTheme() {
+            document.body.style.filter = document.body.style.filter === 'invert(1)' ? 'none' : 'invert(1)';
+        }
+        
+        function showSection(section) {
+            // Simple section toggle - in production use proper routing
+            console.log('Show section:', section);
+        }
+    </script>
+</body>
+</html>
