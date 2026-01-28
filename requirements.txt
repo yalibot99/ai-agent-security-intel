@@ -4,7 +4,6 @@ flask-sqlalchemy>=3.0.0
 
 # Database
 sqlalchemy>=2.0.0
-sqlite3 (built-in)
 
 # HTTP requests
 requests>=2.31.0
@@ -12,10 +11,12 @@ requests>=2.31.0
 # RSS parsing
 feedparser>=6.0.0
 
+# Production server
+gunicorn>=21.0.0
+
 # Testing
 pytest>=7.4.0
 pytest-cov>=4.1.0
-pytest-flask>=1.2.0
 
 # Development
 python-dotenv>=1.0.0
